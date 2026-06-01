@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+option java_package = "br.mackenzie.biblioteca";
+option java_outer_classname = "BibliotecaProto";
+option java_multiple_files = true;
+
+package biblioteca;
+
+// ─── Mensagens ───────────────────────────────────────────────
+
+message LivroRequest {
+    string titulo  = 1;
+    string autor   = 2;
+    int32  ano     = 3;
+    string isbn    = 4;
+}
+
+message LivroResponse {
+    string id      = 1;
+    string status  = 2;
+    string mensagem = 3;
+}
+
+message AutorRequest {
+    string autor = 1;
+}
+
+message Livro {
+    string id     = 1;
+    string titulo = 2;
+    string autor  = 3;
+    int32  ano    = 4;
+    string isbn   = 5;
+}
+
+message EmprestimoRequest {
+    string usuario  = 1;
+    string livro_id = 2;
+}
+
+message EmprestimoResumo {
+    int32  total_emprestimos    = 1;
+    string tempo_processamento  = 2;
+    string mensagem             = 3;
+}
+
+message ChatMensagem {
+    string usuario    = 1;
+    string mensagem   = 2;
+    string keyword    = 3;
+}
+
+message ChatResposta {
+    string sugestao_titulo = 1;
+    string sugestao_autor  = 2;
+    string motivo          = 3;
+}
+
+// ─── Serviço ─────────────────────────────────────────────────
+
+service BibliotecaService {
+
+    // 1. Unary — cadastra um livro
+    rpc cadastrarLivro(LivroRequest) returns (LivroResponse);
+
+    // 2. Server Streaming — lista livros de um autor
+    rpc listarLivrosPorAutor(AutorRequest) returns (stream Livro);
+
+    // 3. Client Streaming — registra múltiplos empréstimos
+    rpc registrarEmprestimos(stream EmprestimoRequest) returns (EmprestimoResumo);
+
+    // 4. Bidirectional Streaming — chat com bibliotecário virtual
+    rpc chatBibliotecario(stream ChatMensagem) returns (stream ChatResposta);
+}
